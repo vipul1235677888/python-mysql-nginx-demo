@@ -12,13 +12,6 @@ pipeline {
             }
         }
 
-        // Optional: uncomment if python3 is installed on your Jenkins machine
-        // stage('Syntax Check') {
-        //     steps {
-        //         sh 'python3 -m compileall -q .'
-        //     }
-        // }
-
         stage('SSH Connection') {
             steps {
                 sh '''
@@ -36,27 +29,18 @@ pipeline {
             }
             steps {
                 sh '''
-                    ssh -o StrictHostKeyChecking=no -i /var/lib/jenkins/.ssh/id_ed25519_app_deploy -p 101 vipul@160.187.87.43 "
-                        cd /var/www/python-project/YOUR_PYTHON_FOLDER &&
-                        git fetch origin &&
-                        git checkout ${BRANCH_NAME} &&
-                        git pull origin ${BRANCH_NAME}
-                    "
+                    ssh -o StrictHostKeyChecking=no -i /var/lib/jenkins/.ssh/id_ed25519_app_deploy -p 101 vipul@160.187.87.43 "cd /var/www/python-project/YOUR_PYTHON_FOLDER && ./deploy.sh"
                 '''
-                // Add ONE of the following inside the SSH block above depending on how your app runs:
-                // 1) If you have a deploy script:   && ./deploy.sh
-                // 2) If you use Docker Compose:     && docker compose up -d --build
-                // 3) If you use venv + systemd:     && source venv/bin/activate && pip install -r requirements.txt && sudo systemctl restart your-app
             }
         }
     }
 
     post {
         success {
-            echo "Python deployment succeeded for branch ${env.BRANCH_NAME}"
+            echo "Python deployment succeeded on branch ${env.BRANCH_NAME}"
         }
         failure {
-            echo "Python deployment failed for branch ${env.BRANCH_NAME}"
+            echo "Python deployment failed on branch ${env.BRANCH_NAME}"
         }
     }
 }
